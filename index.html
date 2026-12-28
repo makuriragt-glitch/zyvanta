@@ -1,1 +1,303 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5f1">
+<title>Zyvanta | Plan. Create. Evolve.</title>
+<style>
+:root {
+  --bg:#f8f5f1; --paper:#fffdfa; --plum:#594254;
+  --gold:#b69a70; --sage:#879486; --blush:#eadbd9;
+  --ink:#38333a; --muted:#89818a; --line:#eee7e1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{padding:24px 20px 18px;max-width:1000px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:14px;background:var(--plum);color:white;display:grid;place-items:center;font:26px Georgia}
+.brand h1{font: bold 23px Georgia;color:var(--plum);margin:0}
+.brand small{color:var(--muted);letter-spacing:2px;font-size:9px}
+.date{margin-top:24px;color:var(--muted);font-size:12px}
+.hero{padding:10px 0 22px}
+.hero h2{font:clamp(28px,6vw,42px) Georgia;color:var(--plum);font-weight:normal;margin:8px 0}
+.hero p{color:var(--muted);font-size:14px;line-height:1.6}
+nav{display:flex;gap:8px;overflow-x:auto;padding:0 20px 16px;max-width:1000px;margin:auto}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--paper);padding:11px 16px;border-radius:30px;color:var(--muted);cursor:pointer}
+nav button.active{background:var(--plum);color:white;border-color:var(--plum)}
+main{max-width:1000px;margin:auto;padding:0 20px 50px}
+.page{display:none}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat,.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:17px}
+.stat strong{display:block;font:28px Georgia;color:var(--plum)}
+.stat span{font-size:11px;color:var(--muted)}
+.panel{margin-bottom:15px}
+h3{font:21px Georgia;color:var(--plum);font-weight:normal;margin:0 0 14px}
+h4{font:17px Georgia;color:var(--plum);font-weight:normal;margin:0 0 8px}
+p{line-height:1.5}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffdfa;color:var(--ink);font:14px Arial;margin:6px 0 12px}
+textarea{min-height:100px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+button{font-family:Arial}
+.primary{background:var(--plum);color:white;border:0;border-radius:10px;padding:12px 17px;cursor:pointer}
+.secondary{background:var(--blush);color:var(--plum);border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+.delete{background:transparent;border:0;color:#a47777;cursor:pointer;padding:7px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item .details{flex:1;min-width:0}
+.item small{display:block;color:var(--muted);margin-top:4px}
+.item.done .details{text-decoration:line-through;color:var(--muted)}
+.item input[type=checkbox]{width:18px;margin:0;accent-color:var(--sage)}
+.progress{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:var(--sage)}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note-card{background:#fffdfa;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.note-card p{font-size:13px;white-space:pre-wrap}
+footer{text-align:center;padding:20px;color:var(--muted);font:13px Georgia;letter-spacing:1px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:24px}.stat span{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">Z</div>
+    <div><h1>ZYVANTA</h1><small>PLAN. CREATE. EVOLVE.</small></div>
+  </div>
+  <div class="date" id="today"></div>
+  <section class="hero">
+    <h2>Make room for the life you're creating.</h2>
+    <p>A little clarity. A little intention. A meaningful step forward, every day.</p>
+  </section>
+</header>
+
+<nav>
+  <button class="active" data-page="overview">Overview</button>
+  <button data-page="daily">Daily planner</button>
+  <button data-page="goals">My goals</button>
+  <button data-page="notes">Notes</button>
+</nav>
+
+<main>
+<section class="page active" id="overview">
+  <div class="stats">
+    <div class="stat"><strong id="taskCount">0</strong><span>Tasks today</span></div>
+    <div class="stat"><strong id="doneCount">0</strong><span>Completed</span></div>
+    <div class="stat"><strong id="goalCount">0</strong><span>Active goals</span></div>
+  </div>
+  <div class="panel">
+    <h3>Today's focus</h3>
+    <p id="focusText" class="empty">Your day begins with intention. Set yours in the daily planner.</p>
+    <button class="secondary" onclick="showPage('daily')">Plan my day</button>
+  </div>
+  <div class="panel">
+    <h3>My tasks</h3>
+    <form id="taskForm">
+      <label for="taskInput">Add a task</label>
+      <input id="taskInput" placeholder="What would you like to accomplish?" required>
+      <button class="primary">Add task</button>
+    </form>
+    <div id="taskList"></div>
+  </div>
+  <div class="panel">
+    <h3>A gentle reminder</h3>
+    <p style="color:var(--muted);font:17px Georgia">You don't have to do everything today. Just take the next meaningful step.</p>
+  </div>
+</section>
+
+<section class="page" id="daily">
+  <div class="panel">
+    <h3>Daily planner</h3>
+    <label for="planDate">Choose your date</label>
+    <input type="date" id="planDate">
+    <label for="mood">How am I feeling?</label>
+    <select id="mood">
+      <option value="">Choose your mood</option>
+      <option>Focused</option><option>Peaceful</option><option>Grateful</option>
+      <option>Creative</option><option>Low energy</option><option>Overwhelmed</option>
+    </select>
+    <label for="intention">My intention for today</label>
+    <textarea id="intention" placeholder="Today, I want to..."></textarea>
+    <h4>My top three priorities</h4>
+    <input id="priority1" placeholder="Priority one">
+    <input id="priority2" placeholder="Priority two">
+    <input id="priority3" placeholder="Priority three">
+    <label for="reflection">Reflection / gratitude</label>
+    <textarea id="reflection" placeholder="Something good, something learned, something I'm grateful for..."></textarea>
+    <button class="primary" id="saveDay">Save my day</button>
+    <p id="dayMessage" class="empty"></p>
+  </div>
+</section>
+
+<section class="page" id="goals">
+  <div class="panel">
+    <h3>Dream it. Then build it.</h3>
+    <form id="goalForm">
+      <label for="goalTitle">My goal</label>
+      <input id="goalTitle" placeholder="What do I want to achieve?" required>
+      <label for="goalDate">Target date</label>
+      <input id="goalDate" type="date">
+      <label for="goalWhy">Why does this matter?</label>
+      <textarea id="goalWhy" placeholder="Give your goal a reason..."></textarea>
+      <button class="primary">Add goal</button>
+    </form>
+  </div>
+  <div class="panel"><h3>My journey</h3><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="notes">
+  <div class="panel">
+    <h3>Ideas & thoughts</h3>
+    <form id="noteForm">
+      <label for="noteTitle">Note title</label>
+      <input id="noteTitle" placeholder="Give this thought a name" required>
+      <label for="noteBody">Your note</label>
+      <textarea id="noteBody" placeholder="Write freely..."></textarea>
+      <button class="primary">Save note</button>
+    </form>
+  </div>
+  <div class="panel"><h3>My notebook</h3><div id="noteList"></div></div>
+</section>
+</main>
+
+<footer>ZYVANTA &nbsp; · &nbsp; PLAN. CREATE. EVOLVE.</footer>
+
+<script>
+const KEY = "zyvanta_planner_v1";
+let data;
+try {
+  data = JSON.parse(localStorage.getItem(KEY)) || {};
+} catch(e) {
+  data = {};
+}
+data.tasks = data.tasks || [];
+data.goals = data.goals || [];
+data.notes = data.notes || [];
+data.days = data.days || {};
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function localDate(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function escapeHTML(value){
+  return String(value || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  if(name==="overview") renderTasks();
+  if(name==="goals") renderGoals();
+  if(name==="notes") renderNotes();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+document.getElementById("today").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+document.getElementById("planDate").value = localDate();
+
+function renderTasks(){
+  const list=document.getElementById("taskList");
+  const tasks=data.tasks;
+  document.getElementById("taskCount").textContent=tasks.length;
+  document.getElementById("doneCount").textContent=tasks.filter(t=>t.done).length;
+  document.getElementById("goalCount").textContent=data.goals.length;
+  list.innerHTML=tasks.length ? "" : '<p class="empty">No tasks yet. Add one small step above.</p>';
+  tasks.forEach((t,i)=>{
+    const div=document.createElement("div");
+    div.className="item"+(t.done?" done":"");
+    div.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Complete task">
+      <div class="details">${escapeHTML(t.text)}</div>
+      <button class="delete" aria-label="Delete task">✕</button>`;
+    div.querySelector("input").addEventListener("change",e=>{data.tasks[i].done=e.target.checked;save();renderTasks();});
+    div.querySelector("button").addEventListener("click",()=>{data.tasks.splice(i,1);save();renderTasks();});
+    list.appendChild(div);
+  });
+}
+document.getElementById("taskForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const input=document.getElementById("taskInput");
+  data.tasks.push({text:input.value.trim(),done:false});
+  save();input.value="";renderTasks();
+});
+
+function loadDay(){
+  const date=document.getElementById("planDate").value;
+  const day=data.days[date] || {};
+  ["mood","intention","priority1","priority2","priority3","reflection"].forEach(id=>{
+    document.getElementById(id).value=day[id] || "";
+  });
+  document.getElementById("dayMessage").textContent="";
+  const focus=document.getElementById("focusText");
+  focus.textContent=day.intention || "Your day begins with intention. Set yours in the daily planner.";
+}
+document.getElementById("planDate").addEventListener("change",loadDay);
+document.getElementById("saveDay").addEventListener("click",()=>{
+  const date=document.getElementById("planDate").value;
+  const day={};
+  ["mood","intention","priority1","priority2","priority3","reflection"].forEach(id=>day[id]=document.getElementById(id).value);
+  data.days[date]=day;save();loadDay();
+  document.getElementById("dayMessage").textContent="Your day has been saved.";
+});
+
+document.getElementById("goalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  data.goals.push({
+    title:document.getElementById("goalTitle").value.trim(),
+    date:document.getElementById("goalDate").value,
+    why:document.getElementById("goalWhy").value.trim(),
+    progress:0
+  });
+  save();e.target.reset();renderGoals();
+});
+function renderGoals(){
+  const list=document.getElementById("goalList");
+  list.innerHTML=data.goals.length?"":'<p class="empty">Your goals will live here. Start with one that matters.</p>';
+  data.goals.forEach((g,i)=>{
+    const div=document.createElement("div");
+    div.className="note-card";
+    div.innerHTML=`<h4>${escapeHTML(g.title)}</h4>
+      <p>${escapeHTML(g.why)}</p>
+      <small>${g.date ? "Target: "+escapeHTML(g.date) : "No target date set"}</small>
+      <div class="progress"><span style="width:${g.progress}%"></span></div>
+      <label>Progress: <span>${g.progress}%</span></label>
+      <input type="range" min="0" max="100" value="${g.progress}" aria-label="Goal progress">
+      <button class="delete">Remove goal</button>`;
+    div.querySelector('input[type=range]').addEventListener("change",e=>{
+      data.goals[i].progress=Number(e.target.value);save();renderGoals();
+    });
+    div.querySelector("button").addEventListener("click",()=>{data.goals.splice(i,1);save();renderGoals();});
+    list.appendChild(div);
+  });
+  document.getElementById("goalCount").textContent=data.goals.length;
+}
+document.getElementById("noteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  data.notes.unshift({
+    title:document.getElementById("noteTitle").value.trim(),
+    body:document.getElementById("noteBody").value.trim(),
+    date:localDate()
+  });
+  save();e.target.reset();renderNotes();
+});
+function renderNotes(){
+  const list=document.getElementById("noteList");
+  list.innerHTML=data.notes.length?"":'<p class="empty">Your ideas and thoughts will appear here.</p>';
+  data.notes.forEach((n,i)=>{
+    const div=document.createElement("div");
+    div.className="note-card";
+    div.innerHTML=`<h4>${escapeHTML(n.title)}</h4><small>${escapeHTML(n.date)}</small><p>${escapeHTML(n.body)}</p><button class="delete">Delete note</button>`;
+    div.querySelector("button").addEventListener("click",()=>{data.notes.splice(i,1);save();renderNotes();});
+    list.appendChild(div);
+  });
+}
+loadDay();
+renderTasks();
+renderGoals();
+renderNotes();
+</script>
+</body>
+</html>
+
